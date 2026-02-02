@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imposter Nepal</title>
+  <style>
+    /* General Body */
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden; /* prevent horizontal scroll */
+    }
+
+    /* Main App Container */
+    .app {
+      background: #020617;
+      padding: 24px;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+      margin: auto;
+    }
+
+    /* Headings */
+    h1 { font-size: 24px; margin-bottom: 16px; }
+    h2 { font-size: 20px; margin: 12px 0; }
+
+    /* Inputs and Buttons */
+    input, button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 12px;
+      border-radius: 14px;
+      border: none;
+      font-size: 18px;
+      box-sizing: border-box;
+    }
+
+    input { background: #fff; color: #000; }
+
+    button {
+      background: #dc2626;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button.secondary { 
+      background: #2563eb; 
+    }
+
+    /* Card */
+    .card {
+      margin-top: 20px;
+      padding: 24px;
+      background: #020617;
+      border: 2px dashed #334155;
+      border-radius: 14px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    /* Hidden elements */
+    .hidden { display: none; }
+
+    /* Role text */
+    .imposter { color: #f87171; font-weight: bold; }
+    .player { color: #4ade80; font-weight: bold; }
+
+    /* Media queries for small screens (iPhone 14 Pro Max) */
+    @media (max-width: 430px) {
+      h1 { font-size: 24px; }
+      h2 { font-size: 20px; }
+      .card p { font-size: 18px; }
+      input, button { font-size: 18px; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Imposter Game 🇳🇵</h1>
+
+    <!-- Setup -->
+    <div id="setup">
+      <input type="number" id="playersInput" placeholder="Number of players" min="3" />
+      <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Reveal -->
+    <div id="reveal" class="hidden">
+        <h2 id="roundText"></h2>
+        <h2 id="turnText"></h2>
+        <button class="secondary" onclick="showWord()">Reveal</button>
+    </div>
+
+    <!-- Card -->
+    <div id="card" class="card hidden">
+      <h2 id="roleText"></h2>
+      <p id="wordText"></p>
+      <button onclick="nextPlayer()">Next</button>
+    </div>
+
+    <!-- End of Round -->
+    <div id="end" class="hidden">
+      <h2>Round Finished</h2>
+      <p>Put the phone aside and discuss 😄</p>
+      <button onclick="nextRound()">Next Round</button>
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      { word: 'Narayan Gopal', clues: ['Legend'] },
+      { word: 'Sajjan Raj Vaidya', clues: ['Romantic'] },
+      { word: 'Sushant KC', clues: ['Pop'] },
+      { word: 'Bipul Chettri', clues: ['Folk'] },
+      { word: 'Momo', clues: ['Steamed'] },
+      { word: 'Dal Bhat', clues: ['Daily'] },
+      { word: 'Kp Oli', clues: ['Iconic'] },
+      { word: 'Balen', clues: ['Iconic'] },
+      { word: 'Phir Hera Pheri', clues: ['Iconic'] },
+      { word: 'Rajesh Hamal', clues: ['Iconic'] },
+      { word: '3 Idiots', clues: ['Iconic'] },
+      { word: 'Pizza', clues: ['...'] },
+      { word: 'Spider-Man', clues: ['Iconic'] },
+      { word: 'Telescope', clues: ['...'] },
+      { word: 'Telescope', clues: ['...'] },
+      { word: 'Harry Potter', clues: ['...'] },
+      { word: 'Sushi', clues: ['...'] },
+      { word: 'Telescope', clues: ['...'] }
+
+    ];
+
+    let players = 0;
+    let imposters = [];
+    let currentIndex = 0;
+    let roundStartIndex = 0;
+    let currentWord;
+    let roundNumber = 1;
+
+    function startGame() {
+      players = Number(playersInput.value);
+      if (players < 3) return alert('Minimum 3 players');
+
+      setup.classList.add('hidden');
+      startRound();
+    }
+
+    function startRound() {
+      imposters = [];
+      currentIndex = 0; // reset for loop
+
+      const imposterCount = players > 7 ? 2 : 1;
+      while (imposters.length < imposterCount) {
+        const r = Math.floor(Math.random() * players);
+        if (!imposters.includes(r)) imposters.push(r);
+      }
+
+      currentWord = words[Math.floor(Math.random() * words.length)];
+
+      // Show round number
+      roundText.textContent = `Round ${roundNumber}`;
+
+      reveal.classList.remove('hidden');
+      updateTurnText();
+    }
+
+    function updateTurnText() {
+      const actualPlayer = (roundStartIndex + currentIndex) % players;
+      turnText.textContent = `Player ${actualPlayer + 1}, tap to view`;
+    }
+
+    function showWord() {
+      reveal.classList.add('hidden');
+      card.classList.remove('hidden');
+
+      const actualPlayer = (roundStartIndex + currentIndex) % players;
+
+      const imposterTexts = [
+        'Yo word timilai thaha chhaina 🤔',
+        'Timi ta clueless ho 😅',
+        'Arko choti ramro try gara 😬',
+        'Just blend in 😉',
+        'Fake it till you make it 😎',
+      ];
+
+      if (imposters.includes(actualPlayer)) {
+        const randomText = imposterTexts[Math.floor(Math.random() * imposterTexts.length)];
+        roleText.textContent = randomText;
+        roleText.className = 'imposter';
+
+        const clue = currentWord.clues[Math.floor(Math.random() * currentWord.clues.length)];
+        wordText.textContent = `Clue: ${clue}`;
+      } else {
+        roleText.textContent = 'PLAYER 🙂';
+        roleText.className = 'player';
+        wordText.textContent = `Word: ${currentWord.word}`;
+      }
+    }
+
+    function nextPlayer() {
+      card.classList.add('hidden');
+      currentIndex++;
+
+      if (currentIndex >= players) {
+        end.classList.remove('hidden');
+      } else {
+        reveal.classList.remove('hidden');
+        updateTurnText();
+      }
+    }
+
+    function nextRound() {
+      end.classList.add('hidden');
+      roundStartIndex = (roundStartIndex + 1) % players; // rotate starting player
+      roundNumber++;
+      startRound();
+    }
+  </script>
+</body>
+</html>
